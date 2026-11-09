@@ -71,3 +71,4 @@ ADRs marcados como **retroativos** registram decisões tomadas antes de adotarmo
 | [0040](0040-legenda-completa-com-estilo.md) | Legenda completa ou palavra por palavra, com tamanho e animação | Aceita |
 | [0041](0041-corte-da-voz-no-silencio-real.md) | O corte da voz na virada cai no silêncio real do áudio | Aceita |
 | [0042](0042-angulo-sem-rival-e-curiosidades.md) | O ângulo sem rival e o formato Curiosidade | Aceita |
+| [0043](0043-agendamento-no-instagram-com-publicador-no-render.md) | Agendamento no Instagram com um publicador no Render | Aceita |

@@ -16,6 +16,7 @@ O que está sendo feito, o que vem depois e o que já foi entregue. Como funcion
 - [ ] Looks de cena (quadrinho, monitor CRT, bicromia, cinema com tarja): precisa de um ADR como Proposta antes, porque pisa nos Estilos
 
 - [ ] Clipes do YouTube nos momentos marcantes: o roteiro marca 1 ou 2 cenas, a montagem busca, baixa e escolhe o trecho com visão (ADR 0029)
+- [ ] Agendar vídeos no Instagram: o PC sobe o MP4 para o Cloudinary e um publicador no Render (acordado pelo UptimeRobot) publica na hora marcada; liga a coluna Agendado do Painel e aposenta o `schedulerService` antigo. [ADR 0043](docs/decisions/0043-agendamento-no-instagram-com-publicador-no-render.md); substitui a etapa 6 do redesign (ADR 0038)
 - [ ] Corrigir os 18 erros antigos do `tsc` no backend: variáveis não usadas e funções sem `return` em todos os caminhos (hoje o `npm run build` do backend falha)
 - [ ] Adicionar `.gitattributes` para padronizar as quebras de linha (LF/CRLF)
 - [ ] Remover a dependência `openai`, que não é usada (pendência do [ADR 0006](docs/decisions/0006-remover-openai.md))
@@ -23,7 +24,6 @@ O que está sendo feito, o que vem depois e o que já foi entregue. Como funcion
 
 ## Backlog
 
-- [ ] Redesign C, etapa 6 (adiada pelo usuário): Publicar com agendamento e horário sugerido. Hoje o modal Publicar só publica na hora; o agendador do backend publica só posts do Instagram, sem ligação com o projeto (não vira "agendado" nem "publicado") e sem YouTube; e não existe cálculo de melhor horário com dados reais. Precisa de backend e de um ADR como Proposta (ADR 0038)
 - [ ] O `debate.test.ts` não roda: o Jest não carrega o `nanoid` (só ESM) que o `debate.ts` importa ("Must use import to load ES Module"); mapear o `nanoid` no Jest ou isolar as funções puras do debate
 
 - [ ] Ligar a tier list (`TIER_LIST_ON` em `formats.ts`) e, se quiser testar sem depender do debate, um jeito de começar uma série na tela Ideias (ADR 0036)
