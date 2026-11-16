@@ -96,6 +96,24 @@ O render roda num **processo separado**, com o código do frontend ([ADR 0012](d
 
 O **agendador** (Calendário) roda dentro do backend e confere a cada 1 minuto se há post para publicar. Ele **só publica com o backend ligado** no horário; se o PC estiver desligado, publica quando o backend subir de novo.
 
+### O publicador (agendar com o PC desligado)
+
+Para não depender do PC, existe um segundo serviço, em `publisher/`, que roda no Render ([ADR 0043](decisions/0043-agendamento-no-instagram-com-publicador-no-render.md)). **Ele já funciona sozinho, mas o app ainda não o usa:** ligar o backend e a tela a ele são as próximas etapas, e aí o agendador antigo sai.
+
+- **A fila** é uma tabela num Postgres (Supabase). Cada agendamento passa por `pendente` → `publicando` → `publicado` (ou `falhou`, ou `cancelado`).
+- **O laço** confere a fila a cada minuto e ao ligar. Para cada vencido: cria o container no Instagram com a URL do Cloudinary, espera o processamento, publica e apaga o vídeo do Cloudinary.
+- **Nunca publicar duas vezes:** o item é pego com um `UPDATE … WHERE status = 'pendente'` (só um processo consegue), o id do container é gravado antes de publicar, e toda nova tentativa consulta esse container primeiro. Se ele já consta como publicado, o publicador só grava o resultado.
+- **Erros:** rede fora ou Instagram fora do ar são tentados de novo, até 3 vezes. Token vencido ou vídeo recusado viram `falhou` na hora, com o motivo.
+- **O token** do Instagram é um só, enviado pelo PC, e fica cifrado no banco.
+
+| Rota | Para quê |
+|---|---|
+| `GET /health` | Sem senha: diz se o laço está vivo (é o endereço do UptimeRobot) |
+| `PUT /account` · `GET /account` | O PC envia o token atual; a leitura nunca devolve o token |
+| `POST /schedules` · `GET /schedules` · `GET /schedules/:id` | Agendar e consultar |
+| `PATCH /schedules/:id` | Mudar a hora, a legenda ou o vídeo; também é como se tenta de novo um que falhou |
+| `DELETE /schedules/:id` | Cancelar (apaga o vídeo do Cloudinary) |
+
 ## Ideias: o ciclo de aprendizado
 
 ![O ciclo das Ideias](diagramas/13-ciclo-das-ideias.svg)
@@ -143,6 +161,16 @@ backend/src/
 │   ├── ideas/                 brainstorm, banco de ideias, o debate das IAs (debate.ts, ADR 0027; rodadas e veto, ADR 0030) e a variedade dos temas (variety.ts, ADR 0028; a volta de quem deu views, ADR 0033; a comparação e a dupla, ADR 0042)
 │   └── storage/               FileStorage: um JSON por item
 └── middleware/errorHandler.ts AppError + asyncHandler
+
+publisher/src/                 o publicador: serviço à parte, no Render (ADR 0043)
+├── index.ts · app.ts          liga o banco, o servidor e o laço de 1 minuto
+├── routes/ · controllers/     as rotas e a tradução HTTP ↔ service
+├── services/
+│   ├── schedules.ts           as regras da fila: agendar, mudar, cancelar
+│   └── publisher.ts           o laço que publica sem duplicar
+├── storage/store.ts           a fila e a conta no Postgres
+├── providers/                 Instagram (Graph API) e Cloudinary
+└── crypto.ts                  o token cifrado
 
 frontend/src/
 ├── pages/                     uma por tela

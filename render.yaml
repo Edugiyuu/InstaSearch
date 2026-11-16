@@ -1,0 +1,24 @@
+# Blueprint do Render para o publicador (ADR 0043).
+# No Render: New → Blueprint → este repositório. Passo a passo em docs/INSTALACAO.md.
+services:
+  - type: web
+    name: instasearch-publisher
+    runtime: node
+    plan: free
+    rootDir: publisher
+    # o Render instala sem as devDependencies; o build precisa do TypeScript
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      # "sync: false" = o valor é digitado no painel do Render e nunca fica no repositório
+      - key: DATABASE_URL
+        sync: false
+      - key: PUBLISHER_SECRET
+        sync: false
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false

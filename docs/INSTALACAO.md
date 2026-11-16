@@ -79,6 +79,33 @@ O token não se renova sozinho: quando expirar, gere outro e conecte de novo.
 
 Limites que valem saber: vídeos enviados por apps não auditados pelo Google ficam **privados** (mude no YouTube Studio); a cota dá uns **6 envios por dia**; no modo *Teste*, a conexão expira a cada **7 dias**.
 
+## Agendar no Instagram: o publicador
+
+O publicador é um serviço pequeno, na pasta `publisher/`, que fica no ar no Render e publica na hora marcada mesmo com o seu PC desligado ([ADR 0043](decisions/0043-agendamento-no-instagram-com-publicador-no-render.md)). **O app ainda não fala com ele:** o agendamento pela tela chega nas próximas etapas (veja o [BOARD.md](../BOARD.md)). Estes passos deixam o serviço pronto.
+
+1. **Banco (Supabase):** crie um projeto grátis em [supabase.com](https://supabase.com). Em **Connect**, copie a *connection string* do **Session pooler** e troque `[YOUR-PASSWORD]` pela senha do banco. Não use a conexão direta: ela é IPv6, e o Render grátis só fala IPv4.
+2. **Segredo:** gere a senha entre o PC e o publicador e guarde-a:
+
+   ```bash
+   node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
+   ```
+
+3. **Serviço (Render):** com o repositório no GitHub, vá em **New → Blueprint** em [render.com](https://render.com) e escolha o repositório. O [`render.yaml`](../render.yaml) já descreve o serviço. Preencha as variáveis que ele pedir: `DATABASE_URL` (passo 1), `PUBLISHER_SECRET` (passo 2) e as três `CLOUDINARY_*`, iguais às do `backend/.env`.
+4. **Confira:** abra `https://<seu-serviço>.onrender.com/health`. A resposta é `{"ok":true,…}`, e `lastTickError` tem que vir `null`. Se vier um texto, é o erro do banco.
+5. **Não dormir (UptimeRobot):** em [uptimerobot.com](https://uptimerobot.com), crie um monitor **HTTP(s)** para esse mesmo endereço `/health`, a cada 5 minutos. Sem ele, o Render grátis desliga o serviço depois de 15 minutos sem visita, e os posts atrasam até alguém acessar.
+
+| Variável do publicador | O que é |
+|---|---|
+| `DATABASE_URL` | O Postgres do Supabase (Session pooler) |
+| `PUBLISHER_SECRET` | A senha do PC para o publicador (24 caracteres ou mais); também cifra o token do Instagram no banco |
+| `CLOUDINARY_CLOUD_NAME`, `_API_KEY`, `_API_SECRET` | Para apagar o vídeo do Cloudinary depois de publicar |
+| `DATABASE_CA_CERT` | Opcional: o certificado da CA do Supabase. Sem ele a conexão com o banco é criptografada, mas o certificado não é conferido |
+| `GRAPH_API_VERSION` | Só se a Meta desativar a versão padrão (`v23.0`) |
+
+Para rodar no PC (precisa de um Postgres): copie `publisher/.env.example` para `publisher/.env`, preencha e rode `npm --prefix publisher run dev`.
+
+**Limites do plano grátis:** as 750 horas mensais do Render cobrem **um** serviço ligado o mês inteiro; um segundo serviço grátis na mesma conta suspende os dois. O UptimeRobot grátis é só para uso não comercial.
+
 ## Reserva da IA com o Claude Code (plano Pro/Max)
 
 O plano Pro não inclui a API, mas inclui o Claude Code, que o backend chama no seu computador (`claude -p`), sem custo extra além do limite do plano:
@@ -112,13 +139,15 @@ Depois, `CLAUDE_CODE=on` no `backend/.env`. Cada pedido roda sem ferramentas, se
 | Imagens | Bing, Danbooru e AniList, sem chave | Serper tem 2.500 buscas grátis |
 | Voz | Seu microfone | ElevenLabs, a partir de ~US$ 5/mês |
 | Publicação | Instagram, YouTube e Cloudinary têm planos grátis | — |
-| Servidor | Seu PC | VPS de ~US$ 5/mês, se quiser agendar 24 horas por dia |
+| Servidor | Seu PC | — |
+| Agendamento com o PC desligado | Render, Supabase e UptimeRobot, nos planos grátis | Render pago (a partir de ~US$ 7/mês), se o ping para não dormir deixar de valer |
 
 **Uso pessoal: R$ 0.** Um canal frequente com voz do ElevenLabs: ~R$ 30 a 130 por mês, quase tudo da voz.
 
 ## Segurança e avisos
 
 - **Feito para `localhost`.** O backend não tem login nem limite de pedidos: não o deixe aberto na internet.
+- **O publicador é a única peça na internet.** Ele só responde a quem manda o `PUBLISHER_SECRET` (menos o `/health`, que não mostra dados). O token do Instagram fica cifrado no banco dele, com uma chave que sai desse segredo: trocar o segredo invalida o token guardado, e o PC envia de novo.
 - **Tokens em texto puro** em `backend/data/instagram_accounts/` e `backend/data/youtube/`. Não compartilhe essa pasta. Criptografar está no BOARD.
 - **Direitos autorais:** usar personagens e artes de anime, filmes e jogos é responsabilidade de quem publica. Narração própria com opinião reduz o risco, mas as plataformas podem remover o vídeo ou bloquear a monetização.
 - **Música:** Reels publicados pela API não podem usar a biblioteca de músicas do Instagram. Use trilhas livres.

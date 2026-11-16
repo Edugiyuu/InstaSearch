@@ -1,0 +1,33 @@
+{
+  "name": "instasearch-publisher",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Publicador do InstaSearch: publica no Instagram, na hora marcada, os vídeos agendados (ADR 0043)",
+  "type": "module",
+  "engines": {
+    "node": ">=22.9"
+  },
+  "scripts": {
+    "dev": "tsx watch --env-file-if-exists=.env src/index.ts",
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "start": "node dist/index.js",
+    "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js"
+  },
+  "dependencies": {
+    "cloudinary": "^2.9.0",
+    "express": "^4.18.2",
+    "pg": "^8.13.1"
+  },
+  "devDependencies": {
+    "@jest/globals": "^30.5.2",
+    "@types/express": "^4.17.21",
+    "@types/node": "^22.10.0",
+    "@types/pg": "^8.11.10",
+    "jest": "^30.5.2",
+    "pg-mem": "^3.0.5",
+    "ts-jest": "^29.4.14",
+    "tsx": "^4.7.0",
+    "typescript": "^5.3.3"
+  }
+}
