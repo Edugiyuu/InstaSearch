@@ -41,3 +41,30 @@ Detalhes:
 - **Ganhamos:** agendar com qualquer antecedência, com o PC desligado na hora da postagem. A coluna Agendado do Painel passa a ter dados reais. O disco e o render continuam no PC.
 - **Perdemos / custa:** o projeto deixa de ser 100% *self-hosted*. O token do Instagram sai do PC, e há mais três peças para manter (Render, UptimeRobot, a fila persistente). O ping do UptimeRobot é uma brecha do plano grátis do Render: se ela fechar, o publicador dorme e os posts atrasam até alguém acessá-lo. O Cloudinary grátis (25 créditos/mês, 100 MB por vídeo) limita quantos vídeos ficam esperando ao mesmo tempo.
 - **Revisar quando:** o Render grátis mudar as regras de inatividade, a cota do Cloudinary apertar, ou entrar o YouTube (que agenda sozinho com `publishAt` e não precisa do publicador).
+
+## Adendo (2026-11-16): a fila no Supabase, um token só e o que faltava antes de começar
+
+Uma revisão do desenho contra o código, antes de implementar, achou dois furos na decisão e quatro pontos sem regra.
+
+**O que muda na decisão:**
+
+1. **A fila fica num Postgres do Supabase (plano grátis), e não num JSON no Cloudinary.** O Cloudinary serve mídia: um arquivo sobrescrito fica em cache e não há escrita segura quando duas coisas mexem ao mesmo tempo. A fila é uma tabela só, acessada por SQL comum (`pg` e a *connection string*), sem a biblioteca do Supabase, para dar para trocar de banco sem reescrever. O Neon ficou de fora porque o publicador consulta a fila a cada minuto: o banco nunca dormiria e gastaria perto de 180 das 100 CU-horas mensais do plano grátis. No Supabase, a mesma consulta é o que impede a pausa por inatividade.
+2. **O publicador guarda um token só, e o PC o substitui.** Mandar o token dentro de cada agendamento deixa os itens da fila com o token velho: o da conta vence em 2026-12-07 (data estimada), e renovar no PC não alcançaria o que já está agendado. O PC envia o token atual ao conectar, ao renovar e a cada agendamento. O token de Página, que não expira, continua no Backlog e resolve isso de vez.
+
+**Regras que faltavam:**
+
+- **Nunca publicar duas vezes.** Antes de chamar o Instagram, o item passa a `publicando` e guarda o id do container. Se o Render reiniciar no meio, o publicador consulta esse container antes de tentar de novo.
+- **O projeto fica sabendo.** Quem marca o projeto como `publicado` é o backend local. Ao abrir (e ao abrir o Painel), o PC busca os resultados no publicador e atualiza os projetos.
+- **Vídeo renderizado de novo depois de agendar.** O agendamento continua com a cópia que foi enviada, e o app avisa que o vídeo mudou e oferece reenviar. Nada é trocado sem o usuário pedir.
+- **As telas antigas migram junto.** A Agenda, o `ScheduleModal` e os "próximos" da Home leem os posts do agendador antigo. Elas passam a ler a fila nova na mesma tarefa que remove o `schedulerService`.
+
+**Limites conhecidos:**
+
+- O post sai até alguns minutos depois da hora marcada (a conferência é a cada minuto, mais o processamento do vídeo no Instagram).
+- A API do Instagram não tem ambiente de teste: os testes publicam de verdade na conta e são apagados depois.
+- O UptimeRobot precisa apontar para `/health`. O Render responde sozinho ao `/robots.txt` de um serviço dormindo, sem acordá-lo. O plano grátis do UptimeRobot é só para uso não comercial.
+- As 750 horas grátis do Render cobrem **um** serviço ligado o mês inteiro. Um segundo serviço grátis na mesma conta estoura a cota e suspende os dois.
+
+**Entrega em quatro tarefas** (no `BOARD.md`): o publicador com a fila e o deploy; o backend local (agendar, cancelar, sincronizar); a interface (data no modal Publicar e a coluna Agendado); a remoção do agendador antigo com a migração das telas.
+
+Fontes, consultadas em 2026-11-16: [limites do plano grátis do Neon](https://neon.com/faqs/free-plan-limits-and-quotas), [pausa de projetos grátis do Supabase](https://supabase.com/kb/faqs/platform/free-project-pausing), [plano grátis do Render](https://render.com/docs/free).

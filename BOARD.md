@@ -16,7 +16,10 @@ O que está sendo feito, o que vem depois e o que já foi entregue. Como funcion
 - [ ] Looks de cena (quadrinho, monitor CRT, bicromia, cinema com tarja): precisa de um ADR como Proposta antes, porque pisa nos Estilos
 
 - [ ] Clipes do YouTube nos momentos marcantes: o roteiro marca 1 ou 2 cenas, a montagem busca, baixa e escolhe o trecho com visão (ADR 0029)
-- [ ] Agendar vídeos no Instagram: o PC sobe o MP4 para o Cloudinary e um publicador no Render (acordado pelo UptimeRobot) publica na hora marcada; liga a coluna Agendado do Painel e aposenta o `schedulerService` antigo. [ADR 0043](docs/decisions/0043-agendamento-no-instagram-com-publicador-no-render.md); substitui a etapa 6 do redesign (ADR 0038)
+- [ ] Agendamento no Instagram, 1 de 4: o publicador, um serviço Node separado (pasta própria no repositório) com a fila num Postgres do Supabase, um token só, o estado `publicando` para nunca postar duas vezes, a rota `/health`, o deploy no Render e o ping do UptimeRobot ([ADR 0043](docs/decisions/0043-agendamento-no-instagram-com-publicador-no-render.md))
+- [ ] Agendamento no Instagram, 2 de 4: o backend local agenda (sobe o MP4 para o Cloudinary sem apagar e envia ao publicador), cancela, envia o token atual e sincroniza o resultado com o projeto (ADR 0043)
+- [ ] Agendamento no Instagram, 3 de 4: data e hora no modal Publicar e a coluna Agendado do Painel com o estado real (`pendente`, `publicando`, `publicado`, `falhou`), o aviso de publicador fora do ar e o de vídeo que mudou depois de agendar (ADR 0043; substitui a etapa 6 do redesign, ADR 0038)
+- [ ] Agendamento no Instagram, 4 de 4: remover o `schedulerService` antigo, o controller e as rotas, e migrar a Agenda, o `ScheduleModal` e os "próximos" da Home para a fila nova (ADR 0043)
 - [ ] Corrigir os 18 erros antigos do `tsc` no backend: variáveis não usadas e funções sem `return` em todos os caminhos (hoje o `npm run build` do backend falha)
 - [ ] Adicionar `.gitattributes` para padronizar as quebras de linha (LF/CRLF)
 - [ ] Remover a dependência `openai`, que não é usada (pendência do [ADR 0006](docs/decisions/0006-remover-openai.md))
