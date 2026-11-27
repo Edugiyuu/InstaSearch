@@ -201,6 +201,21 @@ export interface AdjustEntry {
   ai?: AiCredit
 }
 
+/** Um agendamento no Instagram, como o PC o conhece (ADR 0043). */
+export interface ScheduledPost {
+  /** id do agendamento no publicador */
+  id: string
+  scheduledFor: string
+  caption: string
+  status: 'pendente' | 'publicando' | 'falhou'
+  /** o motivo, quando falhou (ou quando vai tentar de novo) */
+  error?: string
+  /** a `render.key` do MP4 enviado: se o vídeo foi renderizado de novo, as duas diferem */
+  renderKey: string
+  /** quando o PC conferiu com o publicador pela última vez */
+  syncedAt: string
+}
+
 /** salvo = pronto, guardado para publicar depois */
 export type ProjectStatus = 'roteiro' | 'revisao' | 'salvo' | 'agendado' | 'publicado'
 
@@ -245,6 +260,11 @@ export interface ShortProject {
   postCaption?: string
   /** Último MP4 renderizado; key = hash da composição (muda quando o vídeo muda). */
   render?: { file: string; key: string; at: string }
+  /**
+   * O agendamento no Instagram, guardado no publicador (ADR 0043). Aqui fica a cópia que o app
+   * mostra, atualizada a cada sincronização; quem decide é o publicador.
+   */
+  scheduled?: ScheduledPost
   /** Onde o vídeo já foi publicado. */
   published?: {
     instagram?: { id: string; url?: string; at: string }

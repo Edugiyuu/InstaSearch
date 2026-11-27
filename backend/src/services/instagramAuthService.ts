@@ -1,6 +1,7 @@
 import axios from 'axios'
 import { InstagramAccount, InstagramAccountStorage } from './storage/InstagramAccountStorage.js'
 import { generateId } from '../utils/idGenerator.js'
+import { pushAccountQuietly } from './publisher/account.js'
 import { logger } from '../utils/logger.js'
 
 const storage = new InstagramAccountStorage()
@@ -216,6 +217,7 @@ export class InstagramAuthService {
         existingAccount.lastRefreshed = new Date().toISOString()
 
         const updated = await storage.save(existingAccount)
+        pushAccountQuietly()
 
         logger.info(`Instagram account reconnected: ${profile.username}`)
         return updated
@@ -243,6 +245,7 @@ export class InstagramAuthService {
       }
 
       const saved = await storage.save(account)
+      pushAccountQuietly()
       logger.info(`Instagram account connected: ${profile.username}`)
       return saved
     } catch (error: any) {
@@ -297,6 +300,7 @@ export class InstagramAuthService {
           newExpiresAt.setSeconds(newExpiresAt.getSeconds() + expiresIn)
 
           await storage.updateToken(account.id, accessToken, newExpiresAt.toISOString())
+          pushAccountQuietly()
           logger.info(`Token refreshed for account: ${account.username}`)
           
           return accessToken

@@ -43,6 +43,9 @@ resumeCataloguing().catch(error => logger.warn(`⚠️ Não consegui retomar a c
 // ...e áudios que ficaram na fila da transcrição
 const { resumeTranscriptions } = await import('./services/shorts/projects.js')
 resumeTranscriptions().catch(error => logger.warn(`⚠️ Não consegui retomar a transcrição: ${error.message}`))
+// Agendamentos no publicador (ADR 0043): envia o token e traz o que foi publicado com o PC desligado
+const { startScheduleSync, stopScheduleSync } = await import('./services/shorts/schedule.js')
+startScheduleSync()
 // ...e o que a criação autônoma deixou pela metade vira "Continuar" (ADR 0026)
 const { markInterrupted } = await import('./services/shorts/autopilot.js')
 markInterrupted().catch(error => logger.warn(`⚠️ Não consegui marcar a criação automática interrompida: ${error.message}`))
@@ -97,6 +100,7 @@ process.on('SIGTERM', () => {
   logger.info('SIGTERM signal received: closing HTTP server')
   schedulerService.stop()
   stopMetricsCollector()
+  stopScheduleSync()
   process.exit(0)
 })
 
@@ -104,6 +108,7 @@ process.on('SIGINT', () => {
   logger.info('SIGINT signal received: closing HTTP server')
   schedulerService.stop()
   stopMetricsCollector()
+  stopScheduleSync()
   process.exit(0)
 })
 

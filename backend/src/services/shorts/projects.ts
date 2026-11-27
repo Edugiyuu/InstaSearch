@@ -190,7 +190,7 @@ export async function updateProject(id: string, changes: Partial<ShortProject>) 
 }
 
 /** Guarda o MP4 renderizado e as publicações (o updateProject só aceita edições do usuário). */
-export async function recordOutput(id: string, changes: Pick<Partial<ShortProject>, 'render' | 'published' | 'status'>) {
+export async function recordOutput(id: string, changes: Pick<Partial<ShortProject>, 'render' | 'published' | 'status' | 'scheduled'>) {
   const project = await getProject(id)
   return save({ ...project, ...changes })
 }

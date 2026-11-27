@@ -18,6 +18,7 @@ import { aiStatus } from '../services/shorts/llm.js'
 import { getAppSettings, updateAppSettings } from '../services/shorts/appSettings.js'
 import * as render from '../services/shorts/render.js'
 import * as publish from '../services/shorts/publish.js'
+import * as schedule from '../services/shorts/schedule.js'
 import * as catchphrases from '../services/shorts/catchphrases.js'
 import { fetchThumb, searchWebImages } from '../services/shorts/imageSearch.js'
 import { ensureWhisper, whisperStatus } from '../services/shorts/transcription.js'
@@ -443,6 +444,33 @@ export const publishYouTube = asyncHandler(async (req: Request, res: Response) =
     success: true,
     data: await publish.publishYouTube(req.params.id, { title: String(title), description: String(description ?? ''), privacy }),
   })
+})
+
+// ── Agendar no Instagram pelo publicador (ADR 0043) ──────
+
+export const scheduleInstagram = asyncHandler(async (req: Request, res: Response) => {
+  const { caption, scheduledFor } = req.body ?? {}
+  res.status(201).json({ success: true, data: await schedule.scheduleInstagram(req.params.id, { caption, scheduledFor }) })
+})
+
+/** Mudar a hora ou a legenda; também tenta de novo um que falhou. */
+export const updateSchedule = asyncHandler(async (req: Request, res: Response) => {
+  const { caption, scheduledFor } = req.body ?? {}
+  res.json({ success: true, data: await schedule.updateSchedule(req.params.id, { caption, scheduledFor }) })
+})
+
+/** Troca o vídeo agendado pelo MP4 atual. */
+export const resendScheduledVideo = asyncHandler(async (req: Request, res: Response) => {
+  res.json({ success: true, data: await schedule.resendVideo(req.params.id) })
+})
+
+export const cancelSchedule = asyncHandler(async (req: Request, res: Response) => {
+  res.json({ success: true, data: await schedule.cancelSchedule(req.params.id) })
+})
+
+/** Sincroniza com o publicador e devolve os agendamentos e se ele está no ar. */
+export const listSchedules = asyncHandler(async (_req: Request, res: Response) => {
+  res.json({ success: true, data: await schedule.scheduleOverview() })
 })
 
 // ── Bordões (abertura e final, ADR 0016) ─────────────────

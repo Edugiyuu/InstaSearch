@@ -4,6 +4,7 @@ import { GRAPH_API_BASE_URL } from '../services/graphApi.js'
 import axios from 'axios'
 import { InstagramAccountStorage } from '../services/storage/InstagramAccountStorage.js'
 import { generateId } from '../utils/idGenerator.js'
+import { pushAccountQuietly } from '../services/publisher/account.js'
 
 const storage = new InstagramAccountStorage()
 
@@ -89,6 +90,8 @@ export const connectWithToken = async (req: Request, res: Response) => {
     }
 
     await storage.save(accountData)
+    // o publicador guarda um token só: o novo substitui o antigo (ADR 0043)
+    pushAccountQuietly()
 
     const { accessToken: _, ...safeAccount } = accountData
 

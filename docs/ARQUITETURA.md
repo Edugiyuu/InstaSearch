@@ -98,7 +98,7 @@ O **agendador** (Calendário) roda dentro do backend e confere a cada 1 minuto s
 
 ### O publicador (agendar com o PC desligado)
 
-Para não depender do PC, existe um segundo serviço, em `publisher/`, que roda no Render ([ADR 0043](decisions/0043-agendamento-no-instagram-com-publicador-no-render.md)). **Ele já funciona sozinho, mas o app ainda não o usa:** ligar o backend e a tela a ele são as próximas etapas, e aí o agendador antigo sai.
+Para não depender do PC, existe um segundo serviço, em `publisher/`, que roda no Render ([ADR 0043](decisions/0043-agendamento-no-instagram-com-publicador-no-render.md)). O backend já fala com ele (abaixo); faltam os botões na tela, e aí o agendador antigo sai.
 
 - **A fila** é uma tabela num Postgres (Supabase). Cada agendamento passa por `pendente` → `publicando` → `publicado` (ou `falhou`, ou `cancelado`).
 - **O laço** confere a fila a cada minuto e ao ligar. Para cada vencido: cria o container no Instagram com a URL do Cloudinary, espera o processamento, publica e apaga o vídeo do Cloudinary.
@@ -113,6 +113,22 @@ Para não depender do PC, existe um segundo serviço, em `publisher/`, que roda 
 | `POST /schedules` · `GET /schedules` · `GET /schedules/:id` | Agendar e consultar |
 | `PATCH /schedules/:id` | Mudar a hora, a legenda ou o vídeo; também é como se tenta de novo um que falhou |
 | `DELETE /schedules/:id` | Cancelar (apaga o vídeo do Cloudinary) |
+
+**O lado do PC** (`services/shorts/schedule.ts`, com o cliente em `services/publisher/`):
+
+- **Agendar:** envia o token atual, sobe o MP4 para o Cloudinary (pasta `instasearch-agendados`) e cria o agendamento. O projeto guarda uma cópia em `scheduled` e passa a `agendado`. Se o publicador responder com erro, o vídeo sai do Cloudinary; se não responder, fica, porque talvez o agendamento tenha sido criado.
+- **Sincronizar:** ao ligar o backend e a cada 5 minutos, o PC lê a fila e aplica nos projetos: publicado vira `publicado` com o link, falhou mostra o motivo, cancelado solta o projeto. Um agendamento do projeto que o PC não conhecia (a resposta do "agendar" se perdeu) é adotado. A decisão fica numa função pura, `reconcile`, que os testes conferem.
+- **O token** vai ao publicador ao ligar o backend, ao conectar a conta, ao renovar o token e a cada agendamento (`services/publisher/account.ts`).
+- **Vídeo renderizado de novo depois de agendar:** o agendamento continua com o MP4 enviado; a lista mostra `videoChanged` e há uma rota para reenviar o atual. Nada é trocado sem pedir.
+- **Publicar agora** um vídeo agendado é recusado (viraria dois posts): muda-se a hora do agendamento para agora.
+
+| Rota do backend | Para quê |
+|---|---|
+| `GET /api/shorts/schedules` | Sincroniza e devolve os agendamentos, se o publicador está configurado e no ar |
+| `POST /api/shorts/projects/:id/schedule/instagram` | Agendar (`caption`, `scheduledFor`) |
+| `PATCH /api/shorts/projects/:id/schedule/instagram` | Mudar a hora ou a legenda; tentar de novo um que falhou |
+| `POST /api/shorts/projects/:id/schedule/instagram/video` | Trocar pelo MP4 atual |
+| `DELETE /api/shorts/projects/:id/schedule/instagram` | Cancelar |
 
 ## Ideias: o ciclo de aprendizado
 
@@ -156,7 +172,9 @@ backend/src/
 │   │   ├── effects.ts         os efeitos escolhidos na cena e o que o chat pode trocar (ADR 0037)
 │   │   ├── transcription.ts   Whisper local
 │   │   ├── render.ts · publish.ts   MP4, Instagram e YouTube
+│   │   ├── schedule.ts        agendar no Instagram pelo publicador e sincronizar (ADR 0043)
 │   │   └── types.ts           ShortProject, Beat… (o modelo de dados)
+│   ├── publisher/             o cliente do publicador e o envio do token (ADR 0043)
 │   ├── insights/              coleta e comparação das métricas
 │   ├── ideas/                 brainstorm, banco de ideias, o debate das IAs (debate.ts, ADR 0027; rodadas e veto, ADR 0030) e a variedade dos temas (variety.ts, ADR 0028; a volta de quem deu views, ADR 0033; a comparação e a dupla, ADR 0042)
 │   └── storage/               FileStorage: um JSON por item

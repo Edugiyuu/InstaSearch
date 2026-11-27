@@ -2,16 +2,26 @@ sequenceDiagram
     participant M as Publicar
     participant BE as Backend
     participant CL as Cloudinary
+    participant PB as Publicador
     participant IG as Instagram
     participant YT as YouTube
 
     M->>BE: gerar MP4
-    M->>BE: Instagram
+    M->>BE: Instagram agora
     BE->>CL: sobe o MP4
     CL-->>BE: URL pública
     BE->>IG: cria o Reel
     IG-->>BE: link
     BE->>CL: apaga o MP4
+    M->>BE: Instagram agendado
+    BE->>PB: token atual
+    BE->>CL: sobe o MP4
+    BE->>PB: agendamento
+    Note over PB: na hora, com o PC desligado
+    PB->>IG: cria e publica o Reel
+    PB->>CL: apaga o MP4
+    BE->>PB: sincroniza (ao ligar e a cada 5 min)
+    PB-->>BE: publicado, com o link
     M->>BE: YouTube
     BE->>YT: envia o Short
     YT-->>BE: link

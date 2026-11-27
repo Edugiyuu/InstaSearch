@@ -17,8 +17,6 @@ O que está sendo feito, o que vem depois e o que já foi entregue. Como funcion
 - [ ] Looks de cena (quadrinho, monitor CRT, bicromia, cinema com tarja): precisa de um ADR como Proposta antes, porque pisa nos Estilos
 
 - [ ] Clipes do YouTube nos momentos marcantes: o roteiro marca 1 ou 2 cenas, a montagem busca, baixa e escolhe o trecho com visão (ADR 0029)
-- [ ] Agendamento no Instagram, 2 de 4: o backend local agenda (sobe o MP4 para o Cloudinary sem apagar e envia ao publicador), cancela, envia o token atual e sincroniza o resultado com o projeto (ADR 0043)
-- [ ] Agendamento no Instagram, 3 de 4: data e hora no modal Publicar e a coluna Agendado do Painel com o estado real (`pendente`, `publicando`, `publicado`, `falhou`), o aviso de publicador fora do ar e o de vídeo que mudou depois de agendar (ADR 0043; substitui a etapa 6 do redesign, ADR 0038)
 - [ ] Agendamento no Instagram, 4 de 4: remover o `schedulerService` antigo, o controller e as rotas, e migrar a Agenda, o `ScheduleModal` e os "próximos" da Home para a fila nova (ADR 0043)
 - [ ] Corrigir os 18 erros antigos do `tsc` no backend: variáveis não usadas e funções sem `return` em todos os caminhos (hoje o `npm run build` do backend falha)
 - [ ] Adicionar `.gitattributes` para padronizar as quebras de linha (LF/CRLF)
@@ -58,6 +56,7 @@ O que está sendo feito, o que vem depois e o que já foi entregue. Como funcion
 
 ## Feito
 
+- [x] 2026-11-26 · Agendamento no Instagram, 2 de 4: o backend agenda (envia o token, sobe o MP4 para o Cloudinary e cria o agendamento), muda a hora ou a legenda, troca o vídeo, cancela e sincroniza com o publicador ao ligar e a cada 5 min; o token vai ao publicador ao conectar e ao renovar, e "publicar agora" um vídeo agendado é recusado ([ADR 0043](docs/decisions/0043-agendamento-no-instagram-com-publicador-no-render.md))
 - [x] 2026-11-16 · Agendamento no Instagram, 1 de 4: o publicador em `publisher/`, um serviço à parte para o Render, com a fila num Postgres (Supabase), o token do Instagram cifrado, e um laço de 1 minuto que publica sem postar duas vezes (o item é pego por um só processo, o container é gravado antes de publicar e conferido antes de tentar de novo); erro de rede é tentado até 3 vezes. Testado com banco em memória e Instagram falso; o app ainda não fala com ele ([ADR 0043](docs/decisions/0043-agendamento-no-instagram-com-publicador-no-render.md))
 - [x] 2026-11-05 · Temas sem "X é melhor que Y": 9 dos últimos 15 vídeos punham uma personagem contra outra, e "Reze vs. Makima" repetiu a tese de 15/10. Agora a comparação cabe em 1 a cada 3 vídeos, a dupla descansa 8 vídeos e só volta com outro assunto, e entra o formato **Curiosidade**, o detalhe discreto que a obra não deixa explícito, só com fonte, conferida por você na Revisão ([ADR 0042](docs/decisions/0042-angulo-sem-rival-e-curiosidades.md))
 - [x] 2026-11-02 · O bloco da legenda fecha no fim da frase, na pausa de 0,45 s da voz ou em 1,6 s de fala, em vez de a cada N palavras fixas: "Nami? É só a navegadora." mostrava `NAMI? É SÓ A` e depois `NAVEGADORA.`, e agora a pergunta fica sozinha ([ADR 0040](docs/decisions/0040-legenda-completa-com-estilo.md), adendo)

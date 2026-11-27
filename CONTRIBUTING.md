@@ -19,7 +19,7 @@ Os princípios, o estado do projeto e o jeito de trabalhar. O código em si est�
 | Efeitos da cena com as opções à vista e prévia no player (movimento, transição, zoom em, destaque; imagem, fundo e som em pop-up); chat numa barra que abre como gaveta, desfazer, ajustes do vídeo inteiro | ✅ Funciona ([ADR 0037](docs/decisions/0037-efeitos-da-cena-na-frente-e-chat-secundario.md)); os ajustes finos (intensidade, duração, cor, desenhar a área) são a etapa 2 |
 | Legenda e cortes no tempo da voz (Whisper) | ✅ Funciona |
 | Publicar no Instagram e no YouTube, agendar | ✅ Funciona |
-| Agendar com o PC desligado: o publicador no Render | 🚧 Etapa 1 de 4: o serviço está pronto e testado (`publisher/`), mas o app ainda não fala com ele ([ADR 0043](docs/decisions/0043-agendamento-no-instagram-com-publicador-no-render.md)) |
+| Agendar com o PC desligado: o publicador no Render | 🚧 Etapas 1 e 2 de 4: o serviço (`publisher/`) e o backend que agenda, cancela e sincroniza estão prontos e testados; faltam os botões na tela ([ADR 0043](docs/decisions/0043-agendamento-no-instagram-com-publicador-no-render.md)) |
 | Ideias a partir das métricas | ✅ Funciona |
 | Criar sozinho: ideia → roteiro → montagem → imagens, parando na voz | ✅ Funciona ([ADR 0026](docs/decisions/0026-criacao-autonoma-de-videos.md)) |
 | Debate das IAs antes de criar (Estrategista × Roteirista, chat ao vivo) | ✅ Funciona ([ADR 0027](docs/decisions/0027-debate-das-ias-antes-de-criar.md)) |
@@ -82,6 +82,12 @@ npm --prefix publisher test
 
 ```bash
 npm --prefix publisher run typecheck
+```
+
+E uma conferência de ponta a ponta, o cliente do backend falando com o publicador (banco em memória, Instagram falso):
+
+```bash
+npm --prefix publisher run e2e
 ```
 
 Para gerar de novo as imagens dos diagramas, depois de editar um `.mmd` (na primeira vez, baixa o gerador e um navegador):

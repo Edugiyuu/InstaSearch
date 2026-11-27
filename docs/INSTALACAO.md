@@ -47,6 +47,7 @@ Abra **http://localhost:5173**. A API fica em http://localhost:3000/api (`/api/h
 | `LLM_PROVIDER` | `auto` (padrão: Gemini → Claude API → Claude Code) ou só um: `gemini`, `claude`, `claude-code` |
 | `SERPER_API_KEY` | Opcional: Google Imagens nas sugestões |
 | `CLOUDINARY_CLOUD_NAME`, `_API_KEY`, `_API_SECRET` | Para publicar no Instagram |
+| `PUBLISHER_URL`, `PUBLISHER_SECRET` | Para agendar no Instagram com o PC desligado (veja abaixo) |
 | `YOUTUBE_CLIENT_ID`, `_CLIENT_SECRET`, `_REDIRECT_URI`, `FRONTEND_URL` | Para enviar ao YouTube |
 | `INSTAGRAM_ACCESS_TOKEN` | Só para o script `backend/scripts/add-token.js` |
 | `INSTAGRAM_CLIENT_ID`, `_SECRET`, `_REDIRECT_URI` | Só para o OAuth experimental (não recomendado) |
@@ -81,7 +82,7 @@ Limites que valem saber: vídeos enviados por apps não auditados pelo Google fi
 
 ## Agendar no Instagram: o publicador
 
-O publicador é um serviço pequeno, na pasta `publisher/`, que fica no ar no Render e publica na hora marcada mesmo com o seu PC desligado ([ADR 0043](decisions/0043-agendamento-no-instagram-com-publicador-no-render.md)). **O app ainda não fala com ele:** o agendamento pela tela chega nas próximas etapas (veja o [BOARD.md](../BOARD.md)). Estes passos deixam o serviço pronto.
+O publicador é um serviço pequeno, na pasta `publisher/`, que fica no ar no Render e publica na hora marcada mesmo com o seu PC desligado ([ADR 0043](decisions/0043-agendamento-no-instagram-com-publicador-no-render.md)). O backend já fala com ele; os botões de agendar na tela chegam na próxima etapa (veja o [BOARD.md](../BOARD.md)).
 
 1. **Banco (Supabase):** crie um projeto grátis em [supabase.com](https://supabase.com). Em **Connect**, copie a *connection string* do **Session pooler** e troque `[YOUR-PASSWORD]` pela senha do banco. Não use a conexão direta: ela é IPv6, e o Render grátis só fala IPv4.
 2. **Segredo:** gere a senha entre o PC e o publicador e guarde-a:
@@ -93,6 +94,7 @@ O publicador é um serviço pequeno, na pasta `publisher/`, que fica no ar no Re
 3. **Serviço (Render):** com o repositório no GitHub, vá em **New → Blueprint** em [render.com](https://render.com) e escolha o repositório. O [`render.yaml`](../render.yaml) já descreve o serviço. Preencha as variáveis que ele pedir: `DATABASE_URL` (passo 1), `PUBLISHER_SECRET` (passo 2) e as três `CLOUDINARY_*`, iguais às do `backend/.env`.
 4. **Confira:** abra `https://<seu-serviço>.onrender.com/health`. A resposta é `{"ok":true,…}`, e `lastTickError` tem que vir `null`. Se vier um texto, é o erro do banco.
 5. **Não dormir (UptimeRobot):** em [uptimerobot.com](https://uptimerobot.com), crie um monitor **HTTP(s)** para esse mesmo endereço `/health`, a cada 5 minutos. Sem ele, o Render grátis desliga o serviço depois de 15 minutos sem visita, e os posts atrasam até alguém acessar.
+6. **Ligar o app:** no `backend/.env`, ponha `PUBLISHER_URL=https://<seu-serviço>.onrender.com` e `PUBLISHER_SECRET` com a mesma senha do passo 2, e reinicie o backend. Ao ligar, ele envia o token do Instagram ao publicador; o log mostra "Token do Instagram enviado ao publicador".
 
 | Variável do publicador | O que é |
 |---|---|
