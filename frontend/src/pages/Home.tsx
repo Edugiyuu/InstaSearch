@@ -4,7 +4,7 @@ import { getUpcomingPosts } from '../services/api'
 import type { Post } from '../types'
 import { projectHome, projectStatus } from '../api/shorts'
 import { ProjectCover } from '../components/flow'
-import { useCatchphrases, useLibrary, useProjects, useStyles } from '../hooks/useShorts'
+import { useCatchphrases, useLibrary, useProjects, useSchedules, useStyles } from '../hooks/useShorts'
 import './Home.css'
 
 const WEEKDAY = ['DOM', 'SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SÁB']
@@ -23,6 +23,9 @@ function Home() {
   const [theme, setTheme] = useState('')
   const [styleId, setStyleId] = useState('comentario-anime')
   const [upcoming, setUpcoming] = useState<Post[] | null>(null)
+  // os agendados pelo publicador (ADR 0043); pedir a lista também sincroniza
+  const { overview } = useSchedules()
+  const scheduled = overview?.items ?? []
 
   useEffect(() => {
     getUpcomingPosts(3).then(setUpcoming).catch(() => setUpcoming([]))
@@ -87,7 +90,19 @@ function Home() {
         <section className="panel panel-pad home-upcoming">
           <h2 className="panel-title">Próximas publicações</h2>
           <div className="home-slots">
-            {upcoming?.length === 0 && <p className="c-muted">Nada agendado.</p>}
+            {overview?.configured && !overview.online && (
+              <p className="c-danger home-slot-note">O publicador não respondeu: {overview.error}</p>
+            )}
+            {scheduled.map(item => (
+              <Link key={item.projectId} to={`/projeto/${item.projectId}`} className={`home-slot ${item.scheduled.status}`}>
+                <strong>{formatSlot(item.scheduled.scheduledFor)}</strong>
+                <span>{item.title}</span>
+                {item.scheduled.status === 'falhou' && <em className="c-danger">não publicou</em>}
+                {item.scheduled.status === 'publicando' && <em className="c-accent">publicando…</em>}
+                {item.videoChanged && item.scheduled.status === 'pendente' && <em className="c-warning">vídeo mudou</em>}
+              </Link>
+            ))}
+            {upcoming?.length === 0 && scheduled.length === 0 && <p className="c-muted">Nada agendado.</p>}
             {upcoming?.map(post => (
               <div key={post.id} className="home-slot">
                 <strong>{formatSlot(post.scheduledFor)}</strong>

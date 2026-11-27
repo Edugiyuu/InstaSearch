@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Catchphrase, errorMessage, LibraryImage, ShortProject, shortsApi, ShortStyle, SoundItem, Tone } from '../api/shorts'
+import { Catchphrase, errorMessage, LibraryImage, ScheduleOverview, ShortProject, shortsApi, ShortStyle, SoundItem, Tone } from '../api/shorts'
 
 export function useProject(id: string | undefined) {
   const [project, setProject] = useState<ShortProject | null>(null)
@@ -185,4 +185,31 @@ export function useCatchphrases() {
 
   const byId = useMemo(() => new Map((catchphrases ?? []).map(c => [c.id, c])), [catchphrases])
   return { catchphrases: catchphrases ?? [], byId, loaded: catchphrases !== null, error, setCatchphrases: publishCatchphrases }
+}
+
+/**
+ * Os agendamentos no Instagram (ADR 0043). Pedir a lista também sincroniza com o publicador,
+ * então o que foi publicado com o PC desligado aparece aqui.
+ */
+export function useSchedules() {
+  const [overview, setOverview] = useState<ScheduleOverview | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const [loading, setLoading] = useState(true)
+
+  const reload = useCallback(async () => {
+    try {
+      setOverview(await shortsApi.listSchedules())
+      setError(null)
+    } catch (e) {
+      setError(errorMessage(e))
+    } finally {
+      setLoading(false)
+    }
+  }, [])
+
+  useEffect(() => {
+    reload()
+  }, [reload])
+
+  return { overview, error, loading, reload }
 }

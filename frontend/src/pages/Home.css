@@ -116,6 +116,40 @@
   width: 110px;
 }
 
+/* agendados pelo publicador (ADR 0043): levam ao vídeo */
+a.home-slot {
+  color: inherit;
+  text-decoration: none;
+  border-left: 2px solid var(--scheduled);
+  padding-left: 10px;
+}
+
+a.home-slot.falhou {
+  border-left-color: var(--danger);
+}
+
+a.home-slot:hover span {
+  color: var(--accent);
+}
+
+.home-slot span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.home-slot em {
+  flex-shrink: 0;
+  font-style: normal;
+  font-size: 12px;
+}
+
+.home-slot-note {
+  font-size: 12px;
+}
+
 @media (max-width: 900px) {
   .home-quick {
     flex-direction: column;

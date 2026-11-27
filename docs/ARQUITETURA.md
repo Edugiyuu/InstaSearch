@@ -98,7 +98,7 @@ O **agendador** (Calendário) roda dentro do backend e confere a cada 1 minuto s
 
 ### O publicador (agendar com o PC desligado)
 
-Para não depender do PC, existe um segundo serviço, em `publisher/`, que roda no Render ([ADR 0043](decisions/0043-agendamento-no-instagram-com-publicador-no-render.md)). O backend já fala com ele (abaixo); faltam os botões na tela, e aí o agendador antigo sai.
+Para não depender do PC, existe um segundo serviço, em `publisher/`, que roda no Render ([ADR 0043](decisions/0043-agendamento-no-instagram-com-publicador-no-render.md)). Na tela, o card do Instagram no modal Publicar (`components/InstagramPublishCard.tsx`) agenda e mostra o estado; perto da hora, ele confere a cada 5 s. O agendador antigo (acima) ainda existe e sai na etapa 4.
 
 - **A fila** é uma tabela num Postgres (Supabase). Cada agendamento passa por `pendente` → `publicando` → `publicado` (ou `falhou`, ou `cancelado`).
 - **O laço** confere a fila a cada minuto e ao ligar. Para cada vencido: cria o container no Instagram com a URL do Cloudinary, espera o processamento, publica e apaga o vídeo do Cloudinary.

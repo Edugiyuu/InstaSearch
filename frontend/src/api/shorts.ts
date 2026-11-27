@@ -234,6 +234,8 @@ export interface ShortProject {
   postCaption?: string
   /** Último MP4 renderizado; key = hash da composição (muda quando o vídeo muda). */
   render?: { file: string; key: string; at: string }
+  /** O agendamento no Instagram, cópia do que está no publicador (ADR 0043). */
+  scheduled?: ScheduledPost
   /** Onde o vídeo já foi publicado. */
   published?: {
     instagram?: { id: string; url?: string; at: string }
@@ -523,6 +525,16 @@ export const shortsApi = {
     data<ShortProject>(api.post(`/shorts/projects/${id}/publish/instagram`, { caption }, { timeout: 600000 })),
   publishYouTube: (id: string, input: { title: string; description: string; privacy: YouTubePrivacy }) =>
     data<ShortProject>(api.post(`/shorts/projects/${id}/publish/youtube`, input, { timeout: 1200000 })),
+  // Agendar no Instagram pelo publicador (ADR 0043). O publicador no Render pode levar ~1 min para acordar.
+  listSchedules: () => data<ScheduleOverview>(api.get('/shorts/schedules', { timeout: 120000 })),
+  scheduleInstagram: (id: string, input: { caption: string; scheduledFor: string }) =>
+    data<ShortProject>(api.post(`/shorts/projects/${id}/schedule/instagram`, input, { timeout: 600000 })),
+  updateSchedule: (id: string, input: { caption?: string; scheduledFor?: string }) =>
+    data<ShortProject>(api.patch(`/shorts/projects/${id}/schedule/instagram`, input, { timeout: 120000 })),
+  resendScheduledVideo: (id: string) =>
+    data<ShortProject>(api.post(`/shorts/projects/${id}/schedule/instagram/video`, {}, { timeout: 600000 })),
+  cancelSchedule: (id: string) =>
+    data<ShortProject>(api.delete(`/shorts/projects/${id}/schedule/instagram`, { timeout: 120000 })),
 
   listCatchphrases: () => data<Catchphrase[]>(api.get('/catchphrases')),
   /** O clipe já vai com o vídeo; o montado e o "se inscreve" se completam depois. */
@@ -783,6 +795,33 @@ export const CAPTION_SIZE_LABEL: Record<CaptionSize, string> = { pequena: 'Peque
 export const CAPTION_ANIM_LABEL: Record<CaptionAnim, string> = { destaque: 'Destaque', pop: 'Pop', salto: 'Salto', placa: 'Plaquinha' }
 export const MUSIC_LABEL: Record<MusicMood, string> = { tensa: 'Tensa', animada: 'Animada', calma: 'Calma', sem: 'Sem música' }
 export const IMAGE_TYPE_LABEL: Record<ImageType, string> = { manga: 'Mangá', anime: 'Anime', fanart: 'Fanart', 'tanto-faz': 'Tanto faz' }
+
+/** Um agendamento no Instagram, como o backend o conhece (ADR 0043). */
+export interface ScheduledPost {
+  id: string
+  scheduledFor: string
+  caption: string
+  /** pendente com `error` = vai tentar de novo sozinho */
+  status: 'pendente' | 'publicando' | 'falhou'
+  error?: string
+  /** a `render.key` do MP4 enviado */
+  renderKey: string
+  syncedAt: string
+}
+
+/** A lista de agendados e o estado do publicador. */
+export interface ScheduleOverview {
+  /** PUBLISHER_URL e PUBLISHER_SECRET preenchidos no backend */
+  configured: boolean
+  /** o publicador respondeu na sincronização */
+  online: boolean
+  error: string | null
+  items: { projectId: string; title: string; scheduled: ScheduledPost; videoChanged: boolean }[]
+}
+
+/** O MP4 do projeto mudou depois de agendar: o agendado é a versão antiga. */
+export const scheduledVideoChanged = (p: Pick<ShortProject, 'render' | 'scheduled'>) =>
+  !!p.scheduled && !!p.render && p.render.key !== p.scheduled.renderKey
 
 export const STATUS_LABEL: Record<ProjectStatus, string> = {
   roteiro: 'Roteiro',

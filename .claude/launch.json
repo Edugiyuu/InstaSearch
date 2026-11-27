@@ -4,16 +4,54 @@
     {
       "name": "frontend",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["--prefix", "frontend", "run", "dev"],
+      "runtimeArgs": [
+        "--prefix",
+        "frontend",
+        "run",
+        "dev"
+      ],
       "port": 5173,
       "autoPort": true
     },
     {
       "name": "backend",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["--prefix", "backend", "run", "dev"],
+      "runtimeArgs": [
+        "--prefix",
+        "backend",
+        "run",
+        "dev"
+      ],
       "port": 3000,
       "autoPort": false
+    },
+    {
+      "name": "publisher-local",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "publisher",
+        "run",
+        "dev:local"
+      ],
+      "port": 3100,
+      "autoPort": false
+    },
+    {
+      "name": "backend-com-publicador-local",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "backend",
+        "run",
+        "dev"
+      ],
+      "port": 3000,
+      "autoPort": false,
+      "env": {
+        "PUBLISHER_URL": "http://localhost:3100",
+        "PUBLISHER_SECRET": "segredo-de-teste-com-mais-de-24-caracteres"
+      }
     }
   ]
 }

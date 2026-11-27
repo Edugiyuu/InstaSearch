@@ -82,7 +82,7 @@ Limites que valem saber: vídeos enviados por apps não auditados pelo Google fi
 
 ## Agendar no Instagram: o publicador
 
-O publicador é um serviço pequeno, na pasta `publisher/`, que fica no ar no Render e publica na hora marcada mesmo com o seu PC desligado ([ADR 0043](decisions/0043-agendamento-no-instagram-com-publicador-no-render.md)). O backend já fala com ele; os botões de agendar na tela chegam na próxima etapa (veja o [BOARD.md](../BOARD.md)).
+O publicador é um serviço pequeno, na pasta `publisher/`, que fica no ar no Render e publica na hora marcada mesmo com o seu PC desligado ([ADR 0043](decisions/0043-agendamento-no-instagram-com-publicador-no-render.md)). Com ele no ar, o card do Instagram no modal **Publicar** ganha a opção **Agendar**.
 
 1. **Banco (Supabase):** crie um projeto grátis em [supabase.com](https://supabase.com). Em **Connect**, copie a *connection string* do **Session pooler** e troque `[YOUR-PASSWORD]` pela senha do banco. Não use a conexão direta: ela é IPv6, e o Render grátis só fala IPv4.
 2. **Segredo:** gere a senha entre o PC e o publicador e guarde-a:
@@ -105,6 +105,8 @@ O publicador é um serviço pequeno, na pasta `publisher/`, que fica no ar no Re
 | `GRAPH_API_VERSION` | Só se a Meta desativar a versão padrão (`v23.0`) |
 
 Para rodar no PC (precisa de um Postgres): copie `publisher/.env.example` para `publisher/.env`, preencha e rode `npm --prefix publisher run dev`.
+
+**Para testar a tela sem o Render:** `npm --prefix publisher run dev:local` sobe um publicador local com banco em memória e um **Instagram falso, que não posta nada** (o Cloudinary é o de verdade, para apagar o vídeo enviado). No `.claude/launch.json` há as configurações `publisher-local` e `backend-com-publicador-local`, que ligam o backend a ele. Um "publicar" de teste marca o projeto como publicado sem post de verdade: cancele antes da hora ou restaure o projeto depois.
 
 **Limites do plano grátis:** as 750 horas mensais do Render cobrem **um** serviço ligado o mês inteiro; um segundo serviço grátis na mesma conta suspende os dois. O UptimeRobot grátis é só para uso não comercial.
 

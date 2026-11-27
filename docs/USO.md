@@ -104,6 +104,8 @@ Uma cena por vez ("Cena 1 de 3"). A tela já abre com **sugestões da internet**
 O modal gera a **legenda do post** com hashtags e já começa o **render do MP4** (1080×1920, 30 fps). O primeiro render demora mais (prepara o Remotion e baixa o Chrome headless); se o vídeo não mudou, o MP4 guardado é reaproveitado.
 
 - **⬇ Baixar MP4**, **Publicar no Instagram** (Reels) ou **Enviar ao YouTube** (Short, com título e privacidade).
+- **Agendar no Instagram:** no card do Instagram, escolha **Agendar**, a data e a hora, e clique em **Agendar no Instagram**. O vídeo sai na hora marcada **mesmo com o PC desligado**, pelo publicador no Render ([ADR 0043](decisions/0043-agendamento-no-instagram-com-publicador-no-render.md); a configuração está em [INSTALACAO.md](INSTALACAO.md#agendar-no-instagram-o-publicador)). Com o vídeo agendado, o card mostra o estado real e deixa **Mudar a hora**, **Publicar agora** ou **Cancelar agendamento**. Se não publicou, ele mostra o motivo e **Tentar de novo**. Se você mudar o vídeo ou a legenda depois de agendar, ele avisa e oferece **Enviar o vídeo novo** ou **Usar a legenda acima**: nada é trocado sozinho.
+- Os agendados aparecem em **Próximas publicações**, no Início. O que saiu com o PC desligado vira **Publicado** quando você abre o app.
 - Depois de publicar, o projeto vai para **Projetos → Publicados**, e as métricas dele passam a alimentar a tela [Ideias](#as-outras-telas).
 
 ## As outras telas

@@ -19,7 +19,7 @@ Os princípios, o estado do projeto e o jeito de trabalhar. O código em si est�
 | Efeitos da cena com as opções à vista e prévia no player (movimento, transição, zoom em, destaque; imagem, fundo e som em pop-up); chat numa barra que abre como gaveta, desfazer, ajustes do vídeo inteiro | ✅ Funciona ([ADR 0037](docs/decisions/0037-efeitos-da-cena-na-frente-e-chat-secundario.md)); os ajustes finos (intensidade, duração, cor, desenhar a área) são a etapa 2 |
 | Legenda e cortes no tempo da voz (Whisper) | ✅ Funciona |
 | Publicar no Instagram e no YouTube, agendar | ✅ Funciona |
-| Agendar com o PC desligado: o publicador no Render | 🚧 Etapas 1 e 2 de 4: o serviço (`publisher/`) e o backend que agenda, cancela e sincroniza estão prontos e testados; faltam os botões na tela ([ADR 0043](docs/decisions/0043-agendamento-no-instagram-com-publicador-no-render.md)) |
+| Agendar no Instagram com o PC desligado: o publicador no Render | ✅ Funciona com um publicador local; falta colocá-lo no ar (Render, Supabase, UptimeRobot) e remover o agendador antigo, a etapa 4 ([ADR 0043](docs/decisions/0043-agendamento-no-instagram-com-publicador-no-render.md)) |
 | Ideias a partir das métricas | ✅ Funciona |
 | Criar sozinho: ideia → roteiro → montagem → imagens, parando na voz | ✅ Funciona ([ADR 0026](docs/decisions/0026-criacao-autonoma-de-videos.md)) |
 | Debate das IAs antes de criar (Estrategista × Roteirista, chat ao vivo) | ✅ Funciona ([ADR 0027](docs/decisions/0027-debate-das-ias-antes-de-criar.md)) |
@@ -30,7 +30,7 @@ Os princípios, o estado do projeto e o jeito de trabalhar. O código em si est�
 | Debate em rodadas (até 3, com temas novos), 5 s para vetar o tema aceito e "Parar debate" | ✅ Funciona ([ADR 0030](docs/decisions/0030-debate-em-rodadas-com-veto.md)) |
 | Bordão do meio: a virada logo depois do gancho, com as suas frases e um clipe do rodízio por baixo da voz; bordões em faixas, envio em lote e recorte; as figurinhas saíram do app | ✅ Funciona ([ADR 0039](docs/decisions/0039-bordao-do-meio.md)) |
 | Imagens só da web, sem a aba Imagens | ✅ Funciona ([ADR 0022](docs/decisions/0022-imagens-da-web-e-controles-da-cena.md)) |
-| Redesign "linha de produção": trilho de ícones, Biblioteca como porta de entrada, paleta de novo vídeo (Ctrl K), roteiro em modo foco, Revisão em checklist "Antes de publicar", Ideias com o debate ao lado e Números em tela própria | ✅ Etapas 1 a 5, 7 e 8 ([ADR 0038](docs/decisions/0038-redesign-linha-de-producao.md)); o Painel foi desfeito, e o Início e os Projetos voltaram; o Publicar com agendamento (etapa 6) foi para o Backlog |
+| Redesign "linha de produção": trilho de ícones, Biblioteca como porta de entrada, paleta de novo vídeo (Ctrl K), roteiro em modo foco, Revisão em checklist "Antes de publicar", Ideias com o debate ao lado e Números em tela própria | ✅ Etapas 1 a 5, 7 e 8 ([ADR 0038](docs/decisions/0038-redesign-linha-de-producao.md)); o Painel foi desfeito, e o Início e os Projetos voltaram; o Publicar com agendamento (etapa 6) virou o agendamento do [ADR 0043](docs/decisions/0043-agendamento-no-instagram-com-publicador-no-render.md) |
 | Ferramentas antigas (perfis, análises, gerador de prompts) | ⚠️ Legado, quase tudo *stub* |
 
 O dia a dia está no [BOARD.md](BOARD.md). Para onde o projeto vai depois:

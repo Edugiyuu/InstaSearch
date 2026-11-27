@@ -17,6 +17,7 @@ import { useCatchphrases } from '../hooks/useShorts'
 import { useTierBoard } from '../hooks/useTierBoard'
 import { shortVideoProps } from '../video/timeline'
 import { copyText, ProjectCover, Segmented, Spinner } from './flow'
+import InstagramPublishCard from './InstagramPublishCard'
 import './PublishModal.css'
 
 interface Props {
@@ -45,7 +46,7 @@ function PublishModal({ project, images, sounds, onClose, onSaved }: Props) {
   const [youtube, setYoutube] = useState<YouTubeStatus | null>(null)
   const [ytTitle, setYtTitle] = useState(project.title)
   const [privacy, setPrivacy] = useState<YouTubePrivacy>('public')
-  const [sending, setSending] = useState<{ instagram?: boolean; youtube?: boolean }>({})
+  const [sending, setSending] = useState<{ youtube?: boolean }>({})
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
@@ -143,19 +144,6 @@ function PublishModal({ project, images, sounds, onClose, onSaved }: Props) {
 
   // ── Publicar ──
 
-  const publishInstagram = async () => {
-    setSending(s => ({ ...s, instagram: true }))
-    setMessage(null)
-    try {
-      onSaved(await shortsApi.publishInstagram(project.id, caption))
-      setMessage('Publicado no Instagram.')
-    } catch (e) {
-      setMessage(`Instagram: ${errorMessage(e)}`)
-    } finally {
-      setSending(s => ({ ...s, instagram: false }))
-    }
-  }
-
   const publishYouTube = async () => {
     setSending(s => ({ ...s, youtube: true }))
     setMessage(null)
@@ -169,7 +157,6 @@ function PublishModal({ project, images, sounds, onClose, onSaved }: Props) {
     }
   }
 
-  const ig = project.published?.instagram
   const yt = project.published?.youtube
 
   return (
@@ -222,23 +209,14 @@ function PublishModal({ project, images, sounds, onClose, onSaved }: Props) {
 
         {/* Destinos */}
         <div className="pub-dest">
-          <section className="pub-card">
-            <header>
-              <strong>Instagram</strong>
-              <span className="pub-who">{account?.username ? `@${account.username}` : 'não conectado'}</span>
-            </header>
-            {!account ? (
-              <p className="pub-hint">Conecte a conta em <Link to="/configuracoes">Configurações</Link>.</p>
-            ) : (
-              <p className="pub-hint">Reels com a legenda acima.</p>
-            )}
-            {ig && (
-              <p className="pub-done">✓ Publicado {ig.url ? <a href={ig.url} target="_blank" rel="noreferrer">ver post ↗</a> : ''}</p>
-            )}
-            <button className="btn-y" disabled={!ready || !account || !caption.trim() || sending.instagram} onClick={publishInstagram}>
-              {sending.instagram ? <><Spinner /> Publicando…</> : ig ? 'Publicar de novo' : 'Publicar no Instagram'}
-            </button>
-          </section>
+          <InstagramPublishCard
+            project={project}
+            caption={caption}
+            ready={ready}
+            username={account?.username}
+            onSaved={onSaved}
+            onMessage={setMessage}
+          />
 
           <section className="pub-card">
             <header>
@@ -268,7 +246,7 @@ function PublishModal({ project, images, sounds, onClose, onSaved }: Props) {
 
         <div className="pub-footer">
           <button className="btn-o" onClick={onClose}>Fechar</button>
-          {project.status !== 'salvo' && project.status !== 'publicado' && (
+          {project.status !== 'salvo' && project.status !== 'publicado' && project.status !== 'agendado' && (
             <button
               className="btn-g"
               onClick={async () => {

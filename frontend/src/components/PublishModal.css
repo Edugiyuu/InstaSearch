@@ -175,3 +175,64 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* ── Agendamento no Instagram (ADR 0043) ── */
+.pub-sched {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border-radius: var(--radius);
+  background: var(--panel-2);
+  border-left: 3px solid var(--scheduled);
+}
+
+.pub-sched.falhou {
+  border-left-color: var(--danger);
+  background: var(--danger-soft);
+}
+
+.pub-sched.publicando {
+  border-left-color: var(--accent);
+}
+
+.pub-sched-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.pub-sched-warn {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 10px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+  font-size: 12px;
+  color: var(--accent);
+}
+
+.pub-sched-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.pub-sched-row .field {
+  flex: 1;
+  min-width: 170px;
+}
+
+.pub-card input[type='datetime-local'] {
+  color-scheme: dark;
+}
+
+.pub-hint code {
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
